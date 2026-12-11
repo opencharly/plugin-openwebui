@@ -1,4 +1,10 @@
-# The Go gates for this plugin's own module (R7: tests that can fail).
+# The Go gate for this plugin's own module.
+#
+# The org-required validator reviews a pull request and runs no `go test`, so this workflow
+# is where the module's tests run.
+#
+# The gate itself is opencharly/.github's reusable `plugin-go.yml`: gofmt, vet, build and
+# uncached tests, on the org fleet. This file only names the module.
 name: ci
 
 on:
@@ -16,27 +22,6 @@ permissions:
 
 jobs:
   go:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: candy/plugin-openwebui/go.mod
-          cache-dependency-path: candy/plugin-openwebui/go.sum
-
-      - name: gofmt
-        working-directory: candy/plugin-openwebui
-        run: test -z "$(gofmt -l .)"
-
-      - name: go vet
-        working-directory: candy/plugin-openwebui
-        run: GOWORK=off go vet ./...
-
-      - name: build
-        working-directory: candy/plugin-openwebui
-        run: GOWORK=off go build ./...
-
-      - name: tests (the live-server probe skips without a deployment)
-        working-directory: candy/plugin-openwebui
-        run: GOWORK=off go test ./...
+    uses: opencharly/.github/.github/workflows/plugin-go.yml@v2026.345.0543
+    with:
+      working-directory: candy/plugin-openwebui
